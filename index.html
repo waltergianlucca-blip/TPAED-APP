@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mundo Animal - E-Commerce</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #F59E0B; /* Naranja cálido */
+            --primary-hover: #D97706;
+            --dark: #1E293B;
+            --light: #F8FAFC;
+            --white: #FFFFFF;
+            --border: #E2E8F0;
+            --danger: #EF4444;
+            --perros: #3B82F6; /* Azul para sección perros */
+            --gatos: #8B5CF6; /* Violeta para sección gatos */
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--light); color: var(--dark); margin: 0; padding: 0; }
+        header { background-color: var(--white); text-align: center; padding: 2rem; border-bottom: 1px solid var(--border); }
+        h1 { margin: 0; font-size: 2.5rem; color: var(--primary); font-weight: 800; }
+        .subtitle { font-size: 1.1rem; color: #64748B; margin-top: 10px; }
+        
+        /* ESTILOS DE LAS PESTAÑAS (SECCIONES) */
+        .secciones-nav { display: flex; justify-content: center; gap: 15px; padding: 20px 0; background-color: var(--white); border-bottom: 1px solid var(--border); }
+        .btn-seccion { padding: 12px 25px; border-radius: 30px; font-weight: bold; font-size: 1rem; cursor: pointer; border: 2px solid transparent; background: var(--light); color: var(--dark); transition: 0.3s; }
+        .btn-seccion.activo { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3); }
+        .btn-seccion:hover:not(.activo) { border-color: var(--primary); }
+
+        .app-layout { max-width: 1300px; margin: 20px auto; padding: 0 20px; display: grid; grid-template-columns: 1fr 350px; gap: 30px; align-items: start; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        
+        .card { background: var(--white); border-radius: 12px; padding: 20px; border: 1px solid var(--border); display: flex; flex-direction: column; transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+        .card img { width: 100%; height: 180px; object-fit: contain; border-radius: 8px; margin-bottom: 15px; background-color: #fff; }
+        
+        .badge { padding: 5px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 800; align-self: flex-start; margin-bottom: 10px; text-transform: uppercase; }
+        .badge.perro { background-color: #DBEAFE; color: #1D4ED8; border: 1px solid #BFDBFE; }
+        .badge.gato { background-color: #EDE9FE; color: #6D28D9; border: 1px solid #DDD6FE; }
+        
+        .card h3 { margin: 0 0 5px 0; font-size: 1.1rem; line-height: 1.3; }
+        .categoria { font-size: 0.85rem; color: #64748B; margin-bottom: 10px; font-weight: 600; }
+        .code { font-size: 0.75rem; color: #94A3B8; margin-bottom: 10px; font-family: monospace; }
+        .price { font-size: 1.4rem; color: var(--dark); font-weight: 800; margin: auto 0 15px 0; }
+        
+        button.btn-agregar { font-family: 'Inter', sans-serif; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 600; width: 100%; background-color: var(--primary); color: var(--white); transition: 0.2s;}
+        button.btn-agregar:hover { background-color: var(--primary-hover); }
+
+        .cart-panel { background: var(--white); border-radius: 12px; padding: 20px; border: 1px solid var(--border); position: sticky; top: 20px; }
+        .cart-panel h2 { margin-top: 0; font-size: 1.3rem; border-bottom: 2px solid var(--light); padding-bottom: 15px; }
+        
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--light); font-size: 0.9rem; }
+        .cart-item-info { display: flex; flex-direction: column; flex: 1; }
+        .btn-eliminar { background-color: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 4px 8px; border-radius: 6px; width: auto; font-size: 0.8rem; margin-left: 10px; cursor: pointer;}
+        .btn-eliminar:hover { background-color: #FEE2E2; }
+        
+        .cart-total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 800; margin-top: 20px; margin-bottom: 15px;}
+        .btn-comprar { background-color: #10B981; width: 100%; border: none; padding: 12px; border-radius: 8px; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.2s;}
+        .btn-comprar:hover { background-color: #059669; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🐾 Mundo Animal</h1>
+        <p class="subtitle">Todo lo que tu mascota necesita, en un solo lugar</p>
+    </header>
+
+    <div class="secciones-nav">
+        <button class="btn-seccion activo" id="btn-Todos" onclick="cambiarSeccion('Todos')">Ver Todo</button>
+        <button class="btn-seccion" id="btn-Perro" onclick="cambiarSeccion('Perro')">🐶 Mundo Perros</button>
+        <button class="btn-seccion" id="btn-Gato" onclick="cambiarSeccion('Gato')">🐱 Mundo Gatos</button>
+    </div>
+
+    <div class="app-layout">
+        <main>
+            <div class="grid" id="catalogo">
+                </div>
+        </main>
+
+        <aside class="cart-panel">
+            <h2>🛒 Tu Carrito</h2>
+            <div id="itemsCarrito" style="min-height: 50px;">
+                </div>
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="totalCarrito">$0.00</span>
+            </div>
+            <button class="btn-comprar" onclick="finalizarCompra()">Finalizar Compra</button>
+        </aside>
+    </div>
+
+    <script>
+        // 1. ESTRUCTURA TIPO REGISTRO (Base de Datos Ampliada con imágenes reales)
+        const baseDeDatos = [
+            // SECCIÓN PERROS
+            { codigo: "P-ALM-1", tipo: "Alimento", calidad: "Premium", titulo: "ProPlan Adulto 15kg", especie: "Perro", precio: 65000, imagen: "https://images.unsplash.com/photo-1589924691995-400dc9ecc119?w=500&q=80" },
+            { codigo: "P-ALM-2", tipo: "Alimento", calidad: "Media", titulo: "Dogui Carne Cereales 15kg", especie: "Perro", precio: 32000, imagen: "https://elnenearg.vtexassets.com/arquivos/ids/157893/ALIMENTO-PERRO-DOGUI-CACHORROS-X3KG-1-4347.jpg?v=637953969676430000" },
+            { codigo: "P-ALM-3", tipo: "Alimento", calidad: "Común", titulo: "Sabrosito Mix Económico 15kg", especie: "Perro", precio: 19500, imagen: "https://animalbrothers.com.ar/wp-content/uploads/2025/07/sabrositos_mix_adulto.webp" },
+            { codigo: "P-ROP-1", tipo: "Ropa", calidad: "Alta", titulo: "Polo Publicidad / Paseo", especie: "Perro", precio: 12500, imagen: "https://m.media-amazon.com/images/I/71LY0Php0tL.jpg" },
+            { codigo: "P-GOL-1", tipo: "Golosina", calidad: "Estándar", titulo: "Huesitos Sabor Caramelo/Carne", especie: "Perro", precio: 4500, imagen: "https://http2.mlstatic.com/D_NQ_NP_766020-MLA31501354742_072019-O.webp" },
+            { codigo: "P-ACC-1", tipo: "Accesorio", calidad: "Premium", titulo: "Correa Reforzada Resistente", especie: "Perro", precio: 8500, imagen: "https://www.megatone.net/images/Articulos/470/305/M0/zoom2x/MKT00M0INT-1.webp" },
+            
+            // SECCIÓN GATOS
+            { codigo: "G-ALM-1", tipo: "Alimento", calidad: "Premium", titulo: "Royal Canin Gato 3kg", especie: "Gato", precio: 28000, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQT2JcMccG5eNabWt-0yM6iIkimamzTkqAfs2XgPzLN_MeKzjlPeWAWiJA&s=10" },
+            { codigo: "G-ROP-1", tipo: "Ropa", calidad: "Alta", titulo: "Polo Suave de Invierno", especie: "Gato", precio: 10500, imagen: "https://img.kwcdn.com/product/open/2024-08-09/1723204927823-669700e613704773909a1b41163d3bd4-goods.jpeg?imageMogr2/auto-orient%7CimageView2/2/w/800/q/70/format/webp" },
+            { codigo: "G-ACC-1", tipo: "Accesorio", calidad: "Premium", titulo: "Rascador Minimal Tonipets", especie: "Gato", precio: 72000, imagen: "https://www.petmarket.com.ar/wp-content/uploads/2023/10/Rascador-Minimal-Gato-Tonipets-1-1.jpg" },
+            { codigo: "G-JUG-1", tipo: "Juguete", calidad: "Estándar", titulo: "Ratón de Cuerda Sisal", especie: "Gato", precio: 15000, imagen: "https://http2.mlstatic.com/D_NQ_NP_666292-MLA99601897648_122025-O.webp" }
+        ];
+
+        let carrito = [];
+        let seccionActual = 'Todos';
+
+        // FUNCIÓN PARA CAMBIAR DE PESTAÑA
+        function cambiarSeccion(nuevaSeccion) {
+            seccionActual = nuevaSeccion;
+            
+            document.getElementById('btn-Todos').classList.remove('activo');
+            document.getElementById('btn-Perro').classList.remove('activo');
+            document.getElementById('btn-Gato').classList.remove('activo');
+            document.getElementById('btn-' + nuevaSeccion).classList.add('activo');
+            
+            renderizarCatalogo();
+        }
+
+        // 2. LECTURA DE REGISTROS (Dibujar el Catálogo filtrado)
+        function renderizarCatalogo() {
+            const contenedor = document.getElementById('catalogo');
+            contenedor.innerHTML = '';
+            
+            baseDeDatos.forEach(registro => {
+                if (seccionActual === 'Todos' || registro.especie === seccionActual) {
+                    
+                    const claseBadge = registro.especie === 'Perro' ? 'perro' : 'gato';
+                    const tarjeta = document.createElement('div');
+                    tarjeta.className = 'card';
+                    
+                    tarjeta.innerHTML = `
+                        <img src="${registro.imagen}" alt="${registro.titulo}">
+                        <span class="badge ${claseBadge}">${registro.especie}</span>
+                        <h3>${registro.titulo}</h3>
+                        <div class="categoria">${registro.tipo} | Calidad: ${registro.calidad}</div>
+                        <div class="code">Cod: ${registro.codigo}</div>
+                        <div class="price">$${registro.precio.toLocaleString('es-AR')}</div>
+                        <button class="btn-agregar" onclick="agregarAlCarrito('${registro.codigo}')">Añadir al Carrito</button>
+                    `;
+                    contenedor.appendChild(tarjeta);
+                }
+            });
+        }
+
+        // 3. AGREGAR ELEMENTO
+        function agregarAlCarrito(claveBuscada) {
+            const registroEncontrado = baseDeDatos.find(item => item.codigo === claveBuscada);
+            if (registroEncontrado) {
+                const itemEnCarrito = carrito.find(item => item.codigo === claveBuscada);
+                if (itemEnCarrito) {
+                    itemEnCarrito.cantidad++;
+                } else {
+                    carrito.push({
+                        codigo: registroEncontrado.codigo,
+                        titulo: registroEncontrado.titulo,
+                        precio: registroEncontrado.precio,
+                        cantidad: 1
+                    });
+                }
+                renderizarCarrito();
+            }
+        }
+
+        // 4. REMOVER ELEMENTO
+        function removerDelCarrito(claveBuscada) {
+            const indiceItem = carrito.findIndex(item => item.codigo === claveBuscada);
+            if (indiceItem !== -1) {
+                carrito[indiceItem].cantidad--;
+                if (carrito[indiceItem].cantidad === 0) {
+                    carrito.splice(indiceItem, 1);
+                }
+                renderizarCarrito();
+            }
+        }
+
+        // 5. MOSTRAR CARRITO
+        function renderizarCarrito() {
+            const contenedorCarrito = document.getElementById('itemsCarrito');
+            const contenedorTotal = document.getElementById('totalCarrito');
+            contenedorCarrito.innerHTML = '';
+            let total = 0;
+
+            if(carrito.length === 0) {
+                contenedorCarrito.innerHTML = '<p style="text-align: center; color: #64748B;">El carrito está vacío</p>';
+            }
+
+            carrito.forEach(item => {
+                const subtotal = item.precio * item.cantidad;
+                total += subtotal;
+                
+                contenedorCarrito.innerHTML += `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <span>${item.cantidad}x ${item.titulo}</span>
+                            <strong>$${subtotal.toLocaleString('es-AR')}</strong>
+                        </div>
+                        <button onclick="removerDelCarrito('${item.codigo}')" class="btn-eliminar" title="Quitar 1 unidad">❌</button>
+                    </div>
+                `;
+            });
+            contenedorTotal.innerText = '$' + total.toLocaleString('es-AR');
+        }
+
+        function finalizarCompra() {
+            if(carrito.length === 0) {
+                alert("Debes agregar productos al carrito primero.");
+            } else {
+                alert("¡Compra en Mundo Animal finalizada con éxito! Gracias por elegirnos.");
+                carrito = [];
+                renderizarCarrito();
+            }
+        }
+
+        // Inicializamos la página web
+        renderizarCatalogo();
+        renderizarCarrito();
+    </script>
+</body>
+</html>
